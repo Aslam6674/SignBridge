@@ -17,14 +17,25 @@
     "logout": "Log out",
     "email": "Email",
     "password": "Password",
-    "displayName": "Your name"
+    "displayName": "Your name",
+    "loginTitle": "Welcome back",
+    "signupTitle": "Create your account",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "yourLanguage": "Your language",
+    "passwordHint": "At least 8 characters",
+    "invalidCredentials": "The email or password is wrong.",
+    "signupFailed": "Could not create the account. Try another email or a longer password.",
+    "checkEmail": "Check your email to confirm your account, then log in."
   },
   "contacts": {
     "title": "Contacts",
     "addContact": "Add contact",
     "sendRequest": "Send request",
     "accept": "Accept",
-    "decline": "Decline"
+    "decline": "Decline",
+    "welcome": "Hello, {name}",
+    "empty": "Your contacts will appear here."
   },
   "call": {
     "start": "Start call",

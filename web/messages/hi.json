@@ -17,14 +17,25 @@
     "logout": "लॉग आउट",
     "email": "ईमेल",
     "password": "पासवर्ड",
-    "displayName": "आपका नाम"
+    "displayName": "आपका नाम",
+    "loginTitle": "वापसी पर स्वागत है",
+    "signupTitle": "अपना खाता बनाएं",
+    "noAccount": "अभी खाता नहीं है?",
+    "haveAccount": "पहले से खाता है?",
+    "yourLanguage": "आपकी भाषा",
+    "passwordHint": "कम से कम 8 अक्षर",
+    "invalidCredentials": "ईमेल या पासवर्ड गलत है।",
+    "signupFailed": "खाता नहीं बन सका। दूसरा ईमेल या लंबा पासवर्ड आज़माएं।",
+    "checkEmail": "अपना खाता पक्का करने के लिए ईमेल देखें, फिर लॉग इन करें।"
   },
   "contacts": {
     "title": "संपर्क",
     "addContact": "संपर्क जोड़ें",
     "sendRequest": "अनुरोध भेजें",
     "accept": "स्वीकार करें",
-    "decline": "अस्वीकार करें"
+    "decline": "अस्वीकार करें",
+    "welcome": "नमस्ते, {name}",
+    "empty": "आपके संपर्क यहां दिखेंगे।"
   },
   "call": {
     "start": "कॉल शुरू करें",
