@@ -1,0 +1,38 @@
+{
+  "common": {
+    "appName": "SignBridge",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी",
+    "te": "తెలుగు"
+  },
+  "auth": {
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out",
+    "email": "Email",
+    "password": "Password",
+    "displayName": "Your name"
+  },
+  "contacts": {
+    "title": "Contacts",
+    "addContact": "Add contact",
+    "sendRequest": "Send request",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "call": {
+    "start": "Start call",
+    "end": "End call",
+    "calling": "Calling…"
+  },
+  "home": {
+    "title": "Talk without barriers",
+    "subtitle": "Video calls with sign language recognition in English, Hindi and Telugu."
+  }
+}
