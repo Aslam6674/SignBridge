@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 type Row = {
@@ -13,24 +14,40 @@ type Row = {
   addressee_profile: { display_name: string } | null;
 };
 
-function ContactSection({ title, items, children, otherName, emptyText }: {
+function otherName(r: Row, userId: string) {
+  return (
+    (r.requester === userId ? r.addressee_profile : r.requester_profile)
+      ?.display_name ?? '—'
+  );
+}
+
+function Section({
+  title,
+  items,
+  userId,
+  noneText,
+  children,
+}: {
   title: string;
   items: Row[];
+  userId: string;
+  noneText: string;
   children: (r: Row) => React.ReactNode;
-  otherName: (r: Row) => string;
-  emptyText: string;
 }) {
   return (
     <section className="mt-10">
       <h2 className="mb-3 text-2xl font-bold">{title}</h2>
       {items.length === 0 ? (
-        <p className="text-lg text-gray-700">{emptyText}</p>
+        <p className="text-lg text-gray-700">{noneText}</p>
       ) : (
         <ul className="space-y-3">
           {items.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-gray-300 p-4">
-              <span className="text-xl font-medium">{otherName(r)}</span>
-              <div className="flex gap-2">{children(r)}</div>
+            <li
+              key={r.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-gray-300 p-4"
+            >
+              <span className="text-xl font-medium">{otherName(r, userId)}</span>
+              <div className="flex flex-wrap gap-2">{children(r)}</div>
             </li>
           ))}
         </ul>
@@ -41,12 +58,16 @@ function ContactSection({ title, items, children, otherName, emptyText }: {
 
 export default function ContactsManager({ userId }: { userId: string }) {
   const t = useTranslations('contacts');
+  const c = useTranslations('call');
   const supabase = useMemo(() => createClient(), []);
 
   const [rows, setRows] = useState<Row[]>([]);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    type: 'ok' | 'error';
+    text: string;
+  } | null>(null);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -59,31 +80,25 @@ export default function ContactsManager({ userId }: { userId: string }) {
 
     if (error) {
       console.error(error.message);
-      return null;
+      return;
     }
-    return (data ?? []) as unknown as Row[];
+    setRows((data ?? []) as unknown as Row[]);
   }, [supabase]);
-
-  const refresh = useCallback(async () => {
-    const nextRows = await load();
-    if (nextRows) setRows(nextRows);
-  }, [load]);
 
   // Load once, then reload whenever the contacts table changes
   useEffect(() => {
-    let active = true;
-    const refreshRows = async () => {
-      const nextRows = await load();
-      if (active && nextRows) setRows(nextRows);
-    };
-
-    void refreshRows();
+    queueMicrotask(() => {
+      void load();
+    });
     const channel = supabase
       .channel('contacts-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'contacts' }, () => void refreshRows())
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'contacts' },
+        () => load()
+      )
       .subscribe();
     return () => {
-      active = false;
       supabase.removeChannel(channel);
     };
   }, [supabase, load]);
@@ -118,33 +133,41 @@ export default function ContactsManager({ userId }: { userId: string }) {
       console.error(insertError.message);
       setMessage({
         type: 'error',
-        text: insertError.code === '23505' ? t('alreadyExists') : t('genericError'),
+        text:
+          insertError.code === '23505' ? t('alreadyExists') : t('genericError'),
       });
     } else {
-      setMessage({ type: 'ok', text: t('requestSent', { name: found.display_name }) });
+      setMessage({
+        type: 'ok',
+        text: t('requestSent', { name: found.display_name }),
+      });
       setEmail('');
-      refresh();
+      load();
     }
     setBusy(false);
   }
 
-  async function respond(id: string, status: 'accepted') {
-    const { error } = await supabase.from('contacts').update({ status }).eq('id', id);
+  async function accept(id: string) {
+    const { error } = await supabase
+      .from('contacts')
+      .update({ status: 'accepted' })
+      .eq('id', id);
     if (error) console.error(error.message);
-    refresh();
+    load();
   }
 
   async function remove(id: string) {
     const { error } = await supabase.from('contacts').delete().eq('id', id);
     if (error) console.error(error.message);
-    refresh();
+    load();
   }
 
-  const otherName = (r: Row) =>
-    (r.requester === userId ? r.addressee_profile : r.requester_profile)?.display_name ?? '—';
-
-  const incoming = rows.filter((r) => r.status === 'pending' && r.addressee === userId);
-  const sent = rows.filter((r) => r.status === 'pending' && r.requester === userId);
+  const incoming = rows.filter(
+    (r) => r.status === 'pending' && r.addressee === userId
+  );
+  const sent = rows.filter(
+    (r) => r.status === 'pending' && r.requester === userId
+  );
   const accepted = rows.filter((r) => r.status === 'accepted');
 
   const btn = 'min-h-12 rounded-lg border-2 px-4 text-lg font-medium';
@@ -159,11 +182,18 @@ export default function ContactsManager({ userId }: { userId: string }) {
           {t('emailLabel')}
         </label>
         <input
-          id="contact-email" type="email" required value={email}
+          id="contact-email"
+          type="email"
+          required
+          value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="block min-h-12 w-full rounded-lg border-2 border-gray-500 px-3 text-lg"
         />
-        <button type="submit" disabled={busy} className={`${primary} disabled:opacity-60`}>
+        <button
+          type="submit"
+          disabled={busy}
+          className={`${primary} disabled:opacity-60`}
+        >
           {t('sendRequest')}
         </button>
         {message && (
@@ -180,22 +210,57 @@ export default function ContactsManager({ userId }: { userId: string }) {
         )}
       </form>
 
-      <ContactSection title={t('incoming')} items={incoming} otherName={otherName} emptyText={t('none')}>
+      <Section
+        title={t('incoming')}
+        items={incoming}
+        userId={userId}
+        noneText={t('none')}
+      >
         {(r) => (
           <>
-            <button onClick={() => respond(r.id, 'accepted')} className={primary}>{t('accept')}</button>
-            <button onClick={() => remove(r.id)} className={secondary}>{t('decline')}</button>
+            <button onClick={() => accept(r.id)} className={primary}>
+              {t('accept')}
+            </button>
+            <button onClick={() => remove(r.id)} className={secondary}>
+              {t('decline')}
+            </button>
           </>
         )}
-      </ContactSection>
+      </Section>
 
-      <ContactSection title={t('sent')} items={sent} otherName={otherName} emptyText={t('none')}>
-        {(r) => <button onClick={() => remove(r.id)} className={secondary}>{t('cancelRequest')}</button>}
-      </ContactSection>
+      <Section
+        title={t('sent')}
+        items={sent}
+        userId={userId}
+        noneText={t('none')}
+      >
+        {(r) => (
+          <button onClick={() => remove(r.id)} className={secondary}>
+            {t('cancelRequest')}
+          </button>
+        )}
+      </Section>
 
-      <ContactSection title={t('myContacts')} items={accepted} otherName={otherName} emptyText={t('none')}>
-        {(r) => <button onClick={() => remove(r.id)} className={secondary}>{t('remove')}</button>}
-      </ContactSection>
+      <Section
+        title={t('myContacts')}
+        items={accepted}
+        userId={userId}
+        noneText={t('none')}
+      >
+        {(r) => (
+          <>
+            <Link
+              href={`/call/${r.id}`}
+              className={`${primary} inline-flex items-center`}
+            >
+              {c('start')}
+            </Link>
+            <button onClick={() => remove(r.id)} className={secondary}>
+              {t('remove')}
+            </button>
+          </>
+        )}
+      </Section>
     </div>
   );
 }

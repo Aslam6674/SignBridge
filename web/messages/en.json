@@ -49,6 +49,9 @@
   "empty": "Your contacts will appear here."
 },
   "call": {
+    "connecting": "Connecting…",
+    "failed": "Could not connect to the call.",
+    "back": "Back to contacts",
     "start": "Start call",
     "end": "End call",
     "calling": "Calling…"
