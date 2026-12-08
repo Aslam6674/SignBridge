@@ -3,6 +3,7 @@ import { redirect } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import LogoutButton from '@/components/LogOutButton';
+import ContactsManager from '@/components/ContactsManager';
 
 export default async function ContactsPage({
   params,
@@ -31,10 +32,10 @@ export default async function ContactsPage({
         <LanguageSwitcher />
         <LogoutButton />
       </header>
-      <h1 className="mb-4 text-3xl font-bold">
+      <h1 className="mb-8 text-3xl font-bold">
         {t('welcome', { name: profile?.display_name ?? '' })}
       </h1>
-      <p className="text-xl text-gray-700">{t('empty')}</p>
+      <ContactsManager userId={user!.id} />
     </main>
   );
 }

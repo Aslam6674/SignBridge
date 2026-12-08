@@ -29,14 +29,25 @@
     "checkEmail": "Check your email to confirm your account, then log in."
   },
   "contacts": {
-    "title": "Contacts",
-    "addContact": "Add contact",
-    "sendRequest": "Send request",
-    "accept": "Accept",
-    "decline": "Decline",
-    "welcome": "Hello, {name}",
-    "empty": "Your contacts will appear here."
-  },
+  "title": "Contacts",
+  "welcome": "Hello, {name}",
+  "addContact": "Add a contact",
+  "emailLabel": "Their email address",
+  "sendRequest": "Send request",
+  "requestSent": "Request sent to {name}.",
+  "notFound": "No user found with that email.",
+  "alreadyExists": "You already have a request or contact with this person.",
+  "genericError": "Something went wrong. Please try again.",
+  "incoming": "Requests for you",
+  "sent": "Requests you sent",
+  "myContacts": "Your contacts",
+  "accept": "Accept",
+  "decline": "Decline",
+  "cancelRequest": "Cancel request",
+  "remove": "Remove",
+  "none": "Nothing here yet.",
+  "empty": "Your contacts will appear here."
+},
   "call": {
     "start": "Start call",
     "end": "End call",
