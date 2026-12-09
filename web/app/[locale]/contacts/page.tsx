@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import LogoutButton from '@/components/LogOutButton';
 import ContactsManager from '@/components/ContactsManager';
+import IncomingCallListener from '@/components/IncomingCallListener';
 
 export default async function ContactsPage({
   params,
@@ -35,6 +36,7 @@ export default async function ContactsPage({
       <h1 className="mb-8 text-3xl font-bold">
         {t('welcome', { name: profile?.display_name ?? '' })}
       </h1>
+      <IncomingCallListener userId={user!.id} />
       <ContactsManager userId={user!.id} />
     </main>
   );

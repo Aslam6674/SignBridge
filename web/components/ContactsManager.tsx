@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 type Row = {
@@ -59,6 +59,7 @@ function Section({
 export default function ContactsManager({ userId }: { userId: string }) {
   const t = useTranslations('contacts');
   const c = useTranslations('call');
+  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
   const [rows, setRows] = useState<Row[]>([]);
@@ -87,9 +88,6 @@ export default function ContactsManager({ userId }: { userId: string }) {
 
   // Load once, then reload whenever the contacts table changes
   useEffect(() => {
-    queueMicrotask(() => {
-      void load();
-    });
     const channel = supabase
       .channel('contacts-changes')
       .on(
@@ -97,7 +95,9 @@ export default function ContactsManager({ userId }: { userId: string }) {
         { event: '*', schema: 'public', table: 'contacts' },
         () => load()
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') load();
+      });
     return () => {
       supabase.removeChannel(channel);
     };
@@ -160,6 +160,22 @@ export default function ContactsManager({ userId }: { userId: string }) {
     const { error } = await supabase.from('contacts').delete().eq('id', id);
     if (error) console.error(error.message);
     load();
+  }
+
+  async function startCall(contactId: string) {
+    setMessage(null);
+    const { data, error } = await supabase.rpc('start_call', {
+      p_contact_id: contactId,
+    });
+    if (error) {
+      console.error(error.message);
+      setMessage({
+        type: 'error',
+        text: error.code === '23505' ? c('ringingAlready') : c('startFailed'),
+      });
+      return;
+    }
+    router.push(`/call/${contactId}?callId=${data}`);
   }
 
   const incoming = rows.filter(
@@ -249,12 +265,9 @@ export default function ContactsManager({ userId }: { userId: string }) {
       >
         {(r) => (
           <>
-            <Link
-              href={`/call/${r.id}`}
-              className={`${primary} inline-flex items-center`}
-            >
+            <button onClick={() => startCall(r.id)} className={primary}>
               {c('start')}
-            </Link>
+            </button>
             <button onClick={() => remove(r.id)} className={secondary}>
               {t('remove')}
             </button>

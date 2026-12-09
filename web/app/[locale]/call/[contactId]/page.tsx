@@ -5,10 +5,13 @@ import CallRoom from '@/components/CallRoom';
 
 export default async function CallPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; contactId: string }>;
+  searchParams: Promise<{ callId?: string }>;
 }) {
   const { locale, contactId } = await params;
+  const { callId } = await searchParams;
   setRequestLocale(locale);
 
   const supabase = await createClient();
@@ -17,5 +20,8 @@ export default async function CallPage({
   } = await supabase.auth.getUser();
   if (!user) redirect({ href: '/login', locale });
 
-  return <CallRoom contactId={contactId} />;
+  const validCallId =
+    callId && /^[0-9a-f-]{36}$/i.test(callId) ? callId : undefined;
+
+  return <CallRoom contactId={contactId} callId={validCallId} />;
 }

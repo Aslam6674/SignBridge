@@ -49,6 +49,15 @@
   "empty": "Your contacts will appear here."
 },
   "call": {
+    "callingName": "Calling {name}…",
+    "incoming": "{name} is calling you",
+    "answer": "Answer",
+    "declineCall": "Decline",
+    "cancelCall": "Cancel call",
+    "declined": "{name} declined the call.",
+    "missed": "{name} did not answer.",
+    "startFailed": "Could not start the call. Please try again.",
+    "ringingAlready": "A call is already ringing for this contact.",
     "connecting": "Connecting…",
     "failed": "Could not connect to the call.",
     "back": "Back to contacts",
