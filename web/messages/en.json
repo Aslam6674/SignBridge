@@ -49,6 +49,17 @@
   "empty": "Your contacts will appear here."
 },
   "call": {
+    "captionsOn": "Captions on",
+    "captionsOff": "Captions off",
+    "captionLang": "I speak",
+    "captionsUnsupported": "Live captions need Chrome or Edge. Chat still works.",
+    "captionsDenied": "Microphone access was blocked, so captions are off.",
+    "captionsPrivacy": "Your speech is sent to your browser's speech service to make captions. It is not stored by SignBridge.",
+    "chat": "Chat",
+    "chatPlaceholder": "Type a message",
+    "send": "Send",
+    "closeChat": "Close chat",
+    "you": "You",
     "callingName": "Calling {name}…",
     "incoming": "{name} is calling you",
     "answer": "Answer",

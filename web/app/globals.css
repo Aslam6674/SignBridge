@@ -37,3 +37,6 @@ html[lang='te'] body {
     background-color: #1d4ed8;
   }
 }
+[data-lk-theme] .lk-chat-toggle {
+  display: none;
+}

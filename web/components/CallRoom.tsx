@@ -6,6 +6,7 @@ import { LiveKitRoom, VideoConference } from '@livekit/components-react';
 import '@livekit/components-styles';
 import { Link, useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
+import CallExtras from '@/components/CallExtras';
 
 type Phase = 'ringing' | 'joining' | 'declined' | 'missed' | 'failed';
 const RING_SECONDS = 30;
@@ -49,7 +50,12 @@ export default function CallRoom({
       .channel(`call-${callId}`)
       .on(
         'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'calls', filter: `id=eq.${callId}` },
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'calls',
+          filter: `id=eq.${callId}`,
+        },
         (payload) => apply((payload.new as { status: string }).status)
       )
       .subscribe();
@@ -162,7 +168,10 @@ export default function CallRoom({
         >
           {text}
         </p>
-        <Link href="/contacts" className="text-lg font-semibold text-blue-800 underline">
+        <Link
+          href="/contacts"
+          className="text-lg font-semibold text-blue-800 underline"
+        >
           {t('back')}
         </Link>
       </main>
@@ -191,6 +200,7 @@ export default function CallRoom({
         onDisconnected={() => router.replace('/contacts')}
       >
         <VideoConference />
+        <CallExtras />
       </LiveKitRoom>
     </div>
   );
