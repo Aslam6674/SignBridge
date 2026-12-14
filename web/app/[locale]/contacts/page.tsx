@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
-import LogoutButton from '@/components/LogOutButton';
+import LogoutButton from '@/components/LogoutButton';
 import ContactsManager from '@/components/ContactsManager';
 import IncomingCallListener from '@/components/IncomingCallListener';
 

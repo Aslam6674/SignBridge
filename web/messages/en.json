@@ -49,6 +49,9 @@
   "empty": "Your contacts will appear here."
 },
   "call": {
+    "translateOn": "Translation on",
+    "translateOff": "Translation off",
+    "original": "Original",
     "captionsOn": "Captions on",
     "captionsOff": "Captions off",
     "captionLang": "I speak",

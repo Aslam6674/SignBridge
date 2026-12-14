@@ -49,6 +49,9 @@
   "empty": "आपके संपर्क यहां दिखेंगे।"
 },
   "call": {
+    "translateOn": "अनुवाद चालू",
+    "translateOff": "अनुवाद बंद",
+    "original": "मूल",
     "captionsOn": "कैप्शन चालू",
     "captionsOff": "कैप्शन बंद",
     "captionLang": "मैं बोलता/बोलती हूं",

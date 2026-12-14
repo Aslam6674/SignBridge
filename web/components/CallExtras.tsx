@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useLocalParticipant, useRoomContext } from '@livekit/components-react';
 import { RoomEvent, type RemoteParticipant } from 'livekit-client';
+import { translateText } from '@/lib/translate-client';
 
 // Minimal types for the browser speech API (TypeScript doesn't ship them)
 type SREvent = {
@@ -39,8 +40,16 @@ const SPEECH_LANGS: Record<string, string> = {
   te: 'te-IN',
 };
 
-type Caption = { name: string; text: string; at: number };
-type ChatMsg = { id: number; mine: boolean; name: string; text: string };
+const LANGS = ['en', 'hi', 'te'];
+
+type Caption = { name: string; text: string; original?: string; at: number };
+type ChatMsg = {
+  id: number;
+  mine: boolean;
+  name: string;
+  text: string;
+  translated?: string;
+};
 
 const CAPTION_VISIBLE_MS = 6000;
 
@@ -58,6 +67,10 @@ export default function CallExtras() {
   const [caps, setCaps] = useState<Record<string, Caption>>({});
   const [now, setNow] = useState(() => Date.now());
 
+  const [translateOn, setTranslateOn] = useState(true);
+  const translateOnRef = useRef(true);
+  const localeRef = useRef(locale);
+
   const [chatOpen, setChatOpen] = useState(false);
   const [chat, setChat] = useState<ChatMsg[]>([]);
   const [unread, setUnread] = useState(0);
@@ -69,6 +82,11 @@ export default function CallExtras() {
   useEffect(() => {
     chatOpenRef.current = chatOpen;
   }, [chatOpen]);
+
+  useEffect(() => {
+    translateOnRef.current = translateOn;
+    localeRef.current = locale;
+  }, [translateOn, locale]);
 
   const publish = useCallback(
     (msg: object, reliable: boolean) => {
@@ -94,21 +112,48 @@ export default function CallExtras() {
       try {
         const msg = JSON.parse(new TextDecoder().decode(payload));
         const name = participant?.name || participant?.identity || '';
+
+        const from =
+          typeof msg.lang === 'string' && LANGS.includes(msg.lang)
+            ? msg.lang
+            : localeRef.current;
+        const shouldTranslate = () =>
+          translateOnRef.current && from !== localeRef.current;
+
         if (msg.type === 'caption' && typeof msg.text === 'string') {
-          setCaps((c) => ({
-            ...c,
-            [participant?.identity ?? 'remote']: {
-              name,
-              text: msg.text.slice(0, 500),
-              at: Date.now(),
-            },
-          }));
+          const id = participant?.identity ?? 'remote';
+          const text: string = msg.text.slice(0, 500);
+          setCaps((c) => ({ ...c, [id]: { name, text, at: Date.now() } }));
+
+          // Only finished sentences are translated
+          if (msg.final && shouldTranslate()) {
+            translateText(text, from, localeRef.current).then((tr) => {
+              if (!tr) return;
+              // Skip if a newer caption has already replaced this one
+              setCaps((c) =>
+                c[id]?.text === text
+                  ? {
+                      ...c,
+                      [id]: { name, text: tr, original: text, at: Date.now() },
+                    }
+                  : c
+              );
+            });
+          }
         } else if (msg.type === 'chat' && typeof msg.text === 'string') {
-          setChat((c) => [
-            ...c.slice(-99),
-            { id: msgId.current++, mine: false, name, text: msg.text.slice(0, 1000) },
-          ]);
+          const id = msgId.current++;
+          const text: string = msg.text.slice(0, 1000);
+          setChat((c) => [...c.slice(-99), { id, mine: false, name, text }]);
           if (!chatOpenRef.current) setUnread((u) => u + 1);
+
+          if (shouldTranslate()) {
+            translateText(text, from, localeRef.current).then((tr) => {
+              if (!tr) return;
+              setChat((c) =>
+                c.map((m) => (m.id === id ? { ...m, translated: tr } : m))
+              );
+            });
+          }
         }
       } catch {
         // ignore anything that isn't our JSON
@@ -148,7 +193,10 @@ export default function CallExtras() {
       // Interim text is throttled and may be dropped; final text is reliable
       if (final || ts - lastSent > 400) {
         lastSent = ts;
-        publish({ type: 'caption', text, final }, final);
+        publish(
+          { type: 'caption', text, final, lang: speechLang.slice(0, 2) },
+          final
+        );
       }
       setCaps((c) => ({ ...c, me: { name: t('you'), text, at: ts } }));
     };
@@ -219,7 +267,7 @@ export default function CallExtras() {
     e.preventDefault();
     const text = draft.trim().slice(0, 1000);
     if (!text) return;
-    publish({ type: 'chat', text }, true);
+    publish({ type: 'chat', text, lang: locale }, true);
     setChat((c) => [
       ...c.slice(-99),
       { id: msgId.current++, mine: true, name: t('you'), text },
@@ -262,6 +310,15 @@ export default function CallExtras() {
           </select>
         </label>
 
+        <button
+          type="button"
+          onClick={() => setTranslateOn((v) => !v)}
+          aria-pressed={translateOn}
+          className={`${bar} ${translateOn ? 'bg-blue-700!' : ''}`}
+        >
+          {translateOn ? t('translateOn') : t('translateOff')}
+        </button>
+
         <button type="button" onClick={openChat} className={`${bar} relative`}>
           {t('chat')}
           {unread > 0 && (
@@ -296,6 +353,11 @@ export default function CallExtras() {
           >
             <span className="mr-2 text-yellow-300">{c.name}:</span>
             {c.text}
+            {c.original && (
+              <span className="mt-1 block text-base font-normal text-gray-300">
+                {t('original')}: {c.original}
+              </span>
+            )}
           </p>
         ))}
       </div>
@@ -327,14 +389,24 @@ export default function CallExtras() {
                     : 'bg-gray-200 text-gray-900'
                 }`}
               >
-                <span className="block text-base font-semibold opacity-80">{m.name}</span>
-                {m.text}
+                <span className="block text-base font-semibold opacity-80">
+                  {m.name}
+                </span>
+                {m.translated ?? m.text}
+                {m.translated && (
+                  <span className="mt-1 block text-base opacity-80">
+                    {t('original')}: {m.text}
+                  </span>
+                )}
               </li>
             ))}
             <div ref={listEnd} />
           </ul>
 
-          <form onSubmit={sendChat} className="flex gap-2 border-t-2 border-gray-300 p-3">
+          <form
+            onSubmit={sendChat}
+            className="flex gap-2 border-t-2 border-gray-300 p-3"
+          >
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
