@@ -4,12 +4,23 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { LiveKitRoom, VideoConference } from '@livekit/components-react';
 import '@livekit/components-styles';
+import { VideoPresets, type RoomOptions } from 'livekit-client';
 import { Link, useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import CallExtras from '@/components/CallExtras';
+import ConnectionBanner from '@/components/ConnectionBanner';
 
 type Phase = 'ringing' | 'joining' | 'declined' | 'missed' | 'failed';
 const RING_SECONDS = 30;
+
+// Must live outside the component: a new object on every render
+// would make LiveKit reconnect
+const ROOM_OPTIONS: RoomOptions = {
+  videoCaptureDefaults: { resolution: VideoPresets.h720 },
+  publishDefaults: {
+    videoEncoding: { maxBitrate: 1_500_000, maxFramerate: 30 },
+  },
+};
 
 export default function CallRoom({
   contactId,
@@ -193,12 +204,15 @@ export default function CallRoom({
       <LiveKitRoom
         serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL}
         token={token}
+        options={ROOM_OPTIONS}
         connect
         video
         audio
+        onError={(e) => console.error('LiveKit error:', e)}
         onMediaDeviceFailure={(e) => console.warn('Media device problem:', e)}
         onDisconnected={() => router.replace('/contacts')}
       >
+        <ConnectionBanner />
         <VideoConference />
         <CallExtras />
       </LiveKitRoom>

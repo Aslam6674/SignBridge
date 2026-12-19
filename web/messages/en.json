@@ -1,4 +1,35 @@
-{
+{ 
+  "collect": {
+    "title": "Help teach SignBridge",
+    "intro": "Record short clips of signs. Only numbers that describe your hand and body positions are saved. No video or photos leave your device.",
+    "consentTitle": "Before you start",
+    "consent1": "I am 18 or older, or a parent or guardian has agreed for me.",
+    "consent2": "SignBridge saves only numbers that describe the position of my hands and body. It does not save video or photos.",
+    "consent3": "The numbers are used to train sign recognition. I can delete all my recordings at any time on this page.",
+    "consentCheck": "I understand and agree",
+    "begin": "Continue",
+    "signLabel": "Sign to record",
+    "performerLabel": "Signer code",
+    "performerHint": "A short code like P1. Never use a real name.",
+    "recordedCount": "You have recorded {count} clips of this sign.",
+    "loadingModel": "Loading hand tracking…",
+    "cameraError": "Could not open the camera. Allow camera access, and use localhost or https.",
+    "record": "Record",
+    "getReady": "Get ready…",
+    "recordingNow": "Recording…",
+    "save": "Save clip",
+    "discard": "Discard",
+    "saved": "Clip saved.",
+    "saveFailed": "Could not save the clip. Please try again.",
+    "tooFewHands": "Your hands were not visible enough. Keep both hands in view with good light, then try again.",
+    "tooSlow": "Your device tracked too slowly. Close other apps or try another device.",
+    "summary": "{frames} frames recorded. Hands visible in {percent}% of them.",
+    "deleteAll": "Delete all my recordings",
+    "deleteConfirm": "Delete all {count} of your recordings? This cannot be undone.",
+    "deleted": "All your recordings were deleted.",
+    "total": "Total clips saved by you: {count}",
+    "tips": "Tips: stand back so your head and both arms fit in the picture, use light from the front, wear a plain top, and sign at your normal speed."
+ },
   "common": {
     "appName": "SignBridge",
     "loading": "Loading…",
@@ -49,6 +80,7 @@
   "empty": "Your contacts will appear here."
 },
   "call": {
+    "reconnecting": "Connection lost. Reconnecting…",
     "translateOn": "Translation on",
     "translateOff": "Translation off",
     "original": "Original",

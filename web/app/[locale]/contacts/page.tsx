@@ -1,10 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { redirect } from '@/i18n/navigation';
+import { redirect, Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import LogoutButton from '@/components/LogoutButton';
 import ContactsManager from '@/components/ContactsManager';
-import IncomingCallListener from '@/components/IncomingCallListener';
 
 export default async function ContactsPage({
   params,
@@ -14,6 +13,7 @@ export default async function ContactsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('contacts');
+  const c = await getTranslations('collect');
 
   const supabase = await createClient();
   const {
@@ -36,7 +36,16 @@ export default async function ContactsPage({
       <h1 className="mb-8 text-3xl font-bold">
         {t('welcome', { name: profile?.display_name ?? '' })}
       </h1>
-      <IncomingCallListener userId={user!.id} />
+
+      <p className="mb-6">
+        <Link
+          href="/collect"
+          className="text-lg font-semibold text-blue-800 underline"
+        >
+          {c('title')}
+        </Link>
+      </p>
+
       <ContactsManager userId={user!.id} />
     </main>
   );

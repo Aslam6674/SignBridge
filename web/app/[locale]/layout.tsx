@@ -1,4 +1,3 @@
-import '../globals.css';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { notFound } from 'next/navigation';
@@ -9,6 +8,7 @@ import {
   Noto_Sans_Telugu,
 } from 'next/font/google';
 import { routing } from '@/i18n/routing';
+import GlobalIncomingCall from '@/components/GlobalIncomingCall';
 import '../globals.css';
 
 const latin = Noto_Sans({
@@ -58,7 +58,10 @@ export default async function LocaleLayout({
       className={`${latin.variable} ${devanagari.variable} ${telugu.variable}`}
     >
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <GlobalIncomingCall />
+        </NextIntlClientProvider>
       </body>
     </html>
   );
