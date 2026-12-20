@@ -1,3 +1,5 @@
+web/public/models/*/parity.json
+
 ml/.venv/
 ml/data/
 __pycache__/
