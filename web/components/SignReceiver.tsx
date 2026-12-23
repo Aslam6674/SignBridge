@@ -15,7 +15,7 @@ export default function SignReceiver() {
   const t = useTranslations('call');
   const locale = useLocale();
   const room = useRoomContext();
-  const texts = useSignTexts(locale);
+  const texts = useSignTexts(locale, process.env.NEXT_PUBLIC_ONLY_VERIFIED === 'true');
 
   const textsRef = useRef(texts);
   const [speak, setSpeak] = useState(true);

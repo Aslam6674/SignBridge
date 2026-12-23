@@ -44,7 +44,19 @@ def augment(x):
     p = p + torch.randn_like(p) * 0.01
     return (p * mask).view(b, t, 201)
 
-
+def time_warp(x):
+    """Random speed (0.7x to 1.3x) and shift (up to 10 frames), edges held."""
+    b, t, _ = x.shape
+    out = torch.empty_like(x)
+    for i in range(b):
+        if torch.rand(1).item() < 0.3:      # keep 30% of clips unchanged
+            out[i] = x[i]
+            continue
+        speed = 0.7 + 0.6 * torch.rand(1).item()
+        shift = int(torch.randint(-10, 11, (1,)).item())
+        idx = (torch.arange(t, dtype=torch.float32) * speed + shift).round().long().clamp(0, t - 1)
+        out[i] = x[i, idx]
+    return out
 
 model = Net(len(labels))
 opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
@@ -66,7 +78,7 @@ for epoch in range(1, 81):
     for i in range(0, len(Xtr), 32):
         idx = perm[i:i + 32]
         opt.zero_grad()
-        loss = loss_fn(model(augment(Xtr[idx])), ytr[idx])
+        loss = loss_fn(model(augment(time_warp(Xtr[idx]))), ytr[idx])
         loss.backward()
         opt.step()
     va = accuracy(Xva, yva)
@@ -79,6 +91,11 @@ for epoch in range(1, 81):
 
 model.load_state_dict(best_state)
 print(f"\nBest val accuracy {best:.3f}   TEST accuracy {accuracy(Xte, yte):.3f}")
+
+if len(Xte):
+    torch.manual_seed(123)
+    warped = time_warp(Xte)
+    print(f"TEST accuracy on shifted/speed-changed clips: {accuracy(warped, yte):.3f}")
 
 if len(Xte):
     model.eval()

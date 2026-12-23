@@ -8,7 +8,7 @@ export type Classifier = {
 };
 
 export async function loadClassifier(
-  base = '/models/isl_v1'
+  base = '/models/isl_v2'
 ): Promise<Classifier> {
   const ort = await import('onnxruntime-web');
   ort.env.wasm.wasmPaths = '/ort/';

@@ -119,3 +119,20 @@ export function draw(
     ctx.fill();
   });
 }
+export type FastState = { n: number; pose: PoseLandmarkerResult | null };
+
+/** Like detect(), but runs the pose model only every `poseEvery` frames. */
+export function detectFast(
+  trackers: Trackers,
+  state: FastState,
+  video: HTMLVideoElement,
+  timestampMs: number,
+  poseEvery = 1
+): Detection {
+  const hands = trackers.hands.detectForVideo(video, timestampMs);
+  if (!state.pose || state.n % poseEvery === 0) {
+    state.pose = trackers.pose.detectForVideo(video, timestampMs);
+  }
+  state.n++;
+  return { hands, pose: state.pose };
+}

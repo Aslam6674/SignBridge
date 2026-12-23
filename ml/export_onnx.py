@@ -14,7 +14,10 @@ model = Net(len(labels))
 model.load_state_dict(torch.load("data/model.pt", map_location="cpu"))
 model.eval()
 
-out = Path("../web/public/models/isl_v1")
+import sys
+version = sys.argv[1] if len(sys.argv) > 1 else "isl_v1"
+out = Path(f"../web/public/models/{version}")
+
 out.mkdir(parents=True, exist_ok=True)
 path = str(out / "model.onnx")
 

@@ -7,7 +7,7 @@ import { detect, draw, loadTrackers, toFrame, type Trackers } from '@/lib/landma
 import { classify, loadClassifier, type Classifier } from '@/lib/classifier';
 
 const FPS = 15;
-const WINDOW = 30;        // 2 seconds of frames, like the training clips
+const WINDOW = 30; // 2 seconds of frames, like the training clips
 const THRESHOLD = 0.8;
 const COOLDOWN_MS = 2500;
 
@@ -24,6 +24,7 @@ export default function RecognizeClient() {
   const [top, setTop] = useState<Top[]>([]);
   const [log, setLog] = useState<{ id: number; text: string }[]>([]);
   const [texts, setTexts] = useState<Record<string, string>>({});
+  const [ms, setMs] = useState(0);
 
   const trackersRef = useRef<Trackers | null>(null);
   const clfRef = useRef<Classifier | null>(null);
@@ -59,10 +60,18 @@ export default function RecognizeClient() {
     (async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: 'user' },
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            frameRate: { ideal: 30 },
+            facingMode: 'user',
+          },
           audio: false,
         });
-        const [trackers, clf] = await Promise.all([loadTrackers(), loadClassifier()]);
+        const [trackers, clf] = await Promise.all([
+          loadTrackers(),
+          loadClassifier(),
+        ]);
         if (cancelled) {
           trackers.hands.close();
           trackers.pose.close();
@@ -90,7 +99,7 @@ export default function RecognizeClient() {
     };
   }, [supabase, locale]);
 
-  // Tracking loop: keep a rolling 2-second window at 15 frames per second
+  // Tracking loop: runs the tracker only when a frame is due (15 per second)
   useEffect(() => {
     if (!ready) return;
     const video = videoRef.current;
@@ -104,25 +113,28 @@ export default function RecognizeClient() {
       raf = requestAnimationFrame(tick);
       const trackers = trackersRef.current;
       if (!trackers || video.readyState < 2) return;
+
       const ts = performance.now();
+      if (ts - lastFrameAt.current < 1000 / FPS) return;
+      lastFrameAt.current = ts;
       if (ts <= lastTs) return;
       lastTs = ts;
+
       if (canvas.width !== video.videoWidth) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
       }
+      const t0 = performance.now();
       const d = detect(trackers, video, ts);
+      setMs(Math.round(performance.now() - t0));
       draw(ctx, canvas.width, canvas.height, d);
 
-      if (ts - lastFrameAt.current >= 1000 / FPS) {
-        lastFrameAt.current = ts;
-        const { frame, handsSeen } = toFrame(d);
-        frames.current.push(frame);
-        seen.current.push(handsSeen > 0);
-        if (frames.current.length > WINDOW) {
-          frames.current.shift();
-          seen.current.shift();
-        }
+      const { frame, handsSeen } = toFrame(d);
+      frames.current.push(frame);
+      seen.current.push(handsSeen > 0);
+      if (frames.current.length > WINDOW) {
+        frames.current.shift();
+        seen.current.shift();
       }
     };
     raf = requestAnimationFrame(tick);
@@ -138,7 +150,8 @@ export default function RecognizeClient() {
       busy.current = true;
       try {
         const snapshot = frames.current.slice();
-        const handsShare = seen.current.filter(Boolean).length / seen.current.length;
+        const handsShare =
+          seen.current.filter(Boolean).length / seen.current.length;
 
         let ranked: Top[] = [{ label: 'NOTHING', p: 1 }];
         if (handsShare >= 0.3) {
@@ -156,7 +169,8 @@ export default function RecognizeClient() {
         recent.current.push(best.p >= THRESHOLD ? best.label : '?');
         if (recent.current.length > 3) recent.current.shift();
         const stable =
-          recent.current.length === 3 && recent.current.every((l) => l === best.label);
+          recent.current.length === 3 &&
+          recent.current.every((l) => l === best.label);
         const now = Date.now();
         if (
           stable &&
@@ -177,20 +191,37 @@ export default function RecognizeClient() {
   return (
     <div>
       <div className="relative mx-auto max-w-2xl overflow-hidden rounded-xl bg-black">
-        <video ref={videoRef} playsInline muted className="block w-full -scale-x-100" />
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full -scale-x-100" />
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          className="block w-full -scale-x-100"
+        />
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 h-full w-full -scale-x-100"
+        />
         {!ready && !failed && (
-          <p role="status" className="absolute inset-0 flex items-center justify-center text-xl text-white">
+          <p
+            role="status"
+            className="absolute inset-0 flex items-center justify-center text-xl text-white"
+          >
             Loading…
           </p>
         )}
       </div>
 
       {failed && (
-        <p role="alert" className="mt-4 rounded-lg border-2 border-red-700 bg-red-50 p-3 text-lg text-red-900">
-          Could not start. Use localhost or https, allow the camera, and check the model files.
+        <p
+          role="alert"
+          className="mt-4 rounded-lg border-2 border-red-700 bg-red-50 p-3 text-lg text-red-900"
+        >
+          Could not start. Use localhost or https, allow the camera, and check
+          the model files.
         </p>
       )}
+
+      <p className="mt-2 text-gray-700">Tracking time per frame: {ms} ms</p>
 
       <ul className="mt-4 text-lg" aria-label="Live guesses">
         {top.map((t) => (
@@ -203,7 +234,10 @@ export default function RecognizeClient() {
       <h2 className="mt-6 text-2xl font-bold">Detected</h2>
       <ul aria-live="polite" className="mt-2 space-y-2">
         {log.map((l) => (
-          <li key={l.id} className="rounded-lg bg-blue-700 p-3 text-2xl font-semibold text-white">
+          <li
+            key={l.id}
+            className="rounded-lg bg-blue-700 p-3 text-2xl font-semibold text-white"
+          >
             {l.text}
           </li>
         ))}
