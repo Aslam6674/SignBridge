@@ -1,5 +1,6 @@
 'use client';
-
+import SignSender from '@/components/SignSender';
+import SignReceiver from '@/components/SignReceiver';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { LiveKitRoom, VideoConference } from '@livekit/components-react';
@@ -215,6 +216,8 @@ export default function CallRoom({
         <ConnectionBanner />
         <VideoConference />
         <CallExtras />
+        <SignSender />
+        <SignReceiver />
       </LiveKitRoom>
     </div>
   );

@@ -80,6 +80,16 @@
   "empty": "Your contacts will appear here."
 },
   "call": {
+    "signOn": "Sign recognition on",
+    "signOff": "Sign recognition off",
+    "signLoading": "Loading sign recognition…",
+    "signFailed": "Sign recognition could not start.",
+    "signPrivacy": "Hand tracking runs on your device. Only the recognized word is sent to the other person.",
+    "signSaid": "{name} signed:",
+    "youSigned": "You signed:",
+    "speakOn": "Speak signs aloud",
+    "speakOff": "Signs not spoken",
+    "noVoice": "No voice for this language on this device. The text is still shown.",
     "reconnecting": "Connection lost. Reconnecting…",
     "translateOn": "Translation on",
     "translateOff": "Translation off",
