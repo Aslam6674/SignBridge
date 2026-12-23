@@ -9,7 +9,15 @@ import { useSignTexts } from '@/lib/useSignTexts';
 const SPEECH: Record<string, string> = { en: 'en-IN', hi: 'hi-IN', te: 'te-IN' };
 const VISIBLE_MS = 8000;
 
-type Item = { id: number; name: string; text: string; at: number };
+type Item = {
+  id: number;
+  name: string;
+  text: string;
+  at: number;
+  ev: number | null; // the sender's event number, used for reports
+  who: string; // the sender's identity
+  reported: boolean;
+};
 
 export default function SignReceiver() {
   const t = useTranslations('call');
@@ -66,7 +74,11 @@ export default function SignReceiver() {
         lastFrom.current[who] = ts;
 
         const name = participant?.name || '';
-        setItems((c) => [...c.slice(-4), { id: nextId.current++, name, text, at: ts }]);
+        const ev = Number.isInteger(msg.id) ? (msg.id as number) : null;
+        setItems((c) => [
+          ...c.slice(-4),
+          { id: nextId.current++, name, text, at: ts, ev, who, reported: false },
+        ]);
         if (speakRef.current) say(text);
       } catch {
         // ignore anything that isn't our JSON
@@ -86,6 +98,17 @@ export default function SignReceiver() {
     return () => clearInterval(timer);
   }, [items]);
 
+  function report(item: Item) {
+    if (item.ev === null || item.reported) return;
+    room.localParticipant
+      .publishData(
+        new TextEncoder().encode(JSON.stringify({ type: 'report', id: item.ev })),
+        { reliable: true, topic: 'sb', destinationIdentities: [item.who] }
+      )
+      .catch((e) => console.error(e));
+    setItems((c) => c.map((i) => (i.id === item.id ? { ...i, reported: true } : i)));
+  }
+
   const visible = items.filter((i) => now - i.at < VISIBLE_MS);
 
   return (
@@ -102,19 +125,38 @@ export default function SignReceiver() {
       </button>
 
       {notice && (
-        <p role="alert" className="fixed right-2 top-40 z-40 max-w-xs rounded-lg bg-yellow-300 p-2 text-base font-semibold text-gray-900 sm:top-36">
+        <p
+          role="alert"
+          className="fixed right-2 top-40 z-40 max-w-xs rounded-lg bg-yellow-300 p-2 text-base font-semibold text-gray-900 sm:top-36"
+        >
           {notice}
         </p>
       )}
 
-      <div aria-live="assertive" className="pointer-events-none fixed inset-x-0 bottom-44 z-40 flex flex-col items-center gap-2 px-3">
+      <div
+        aria-live="assertive"
+        className="pointer-events-none fixed inset-x-0 bottom-44 z-40 flex flex-col items-center gap-2 px-3"
+      >
         {visible.map((i) => (
-          <p key={i.id} className="max-w-3xl rounded-xl bg-blue-700 px-6 py-3 text-center text-4xl font-bold text-white">
+          <div
+            key={i.id}
+            className="max-w-3xl rounded-xl bg-blue-700 px-6 py-3 text-center text-white"
+          >
             <span className="mb-1 block text-lg font-medium text-blue-100">
               {t('signSaid', { name: i.name })}
             </span>
-            {i.text}
-          </p>
+            <span className="text-4xl font-bold">{i.text}</span>
+            {i.ev !== null && (
+              <button
+                type="button"
+                onClick={() => report(i)}
+                disabled={i.reported}
+                className="pointer-events-auto mt-2 block min-h-11 w-full rounded-lg border-2 border-white px-4 text-lg font-semibold disabled:opacity-70"
+              >
+                {i.reported ? t('reportSent') : t('reportWrong')}
+              </button>
+            )}
+          </div>
         ))}
       </div>
     </>

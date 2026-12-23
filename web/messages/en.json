@@ -80,6 +80,15 @@
   "empty": "Your contacts will appear here."
 },
   "call": {
+    "reportWrong": "Wrong guess",
+    "reportSent": "Reported. Thank you.",
+    "reportAsk": "{name} says “{word}” was not right. What did you sign?",
+    "reportConsent": "Save this clip to improve recognition. Only hand and body numbers are saved, never video. I can delete my clips on the Help teach page.",
+    "reportSave": "Save correction",
+    "reportSkip": "Skip",
+    "reportSaved": "Saved. Thank you.",
+    "reportFailed": "Could not save the clip.",
+    "reportHands": "Your hands were not visible enough in that clip, so it was not saved.",
     "signOn": "Sign recognition on",
     "signOff": "Sign recognition off",
     "signLoading": "Loading sign recognition…",
