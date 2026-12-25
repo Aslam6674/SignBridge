@@ -51,6 +51,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const c = await getTranslations({ locale, namespace: 'common' });
 
   return (
     <html
@@ -58,6 +59,12 @@ export default async function LocaleLayout({
       className={`${latin.variable} ${devanagari.variable} ${telugu.variable}`}
     >
       <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-100 focus:rounded-lg focus:bg-white focus:p-3 focus:text-lg focus:font-semibold focus:text-gray-900">
+          {c('skip')}
+        </a>
+
         <NextIntlClientProvider>
           {children}
           <GlobalIncomingCall />

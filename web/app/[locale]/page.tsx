@@ -14,7 +14,7 @@ export default async function HomePage({
   const a = await getTranslations('auth');
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
+    <main id="main" className="mx-auto max-w-3xl p-6">
       <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
         <span className="text-2xl font-bold">{c('appName')}</span>
         <LanguageSwitcher />

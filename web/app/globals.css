@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:focus-visible {
+  outline: 3px solid #facc15;
+  box-shadow: 0 0 0 6px #111827;
+  outline-offset: 2px;
+}
 :root {
   --background: #ffffff;
   --foreground: #171717;

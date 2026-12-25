@@ -1,8 +1,19 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import CollectClient from '@/components/CollectClient';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'collect' });
+  return { title: `${t('title')} | SignBridge` };
+}
 
 export default async function CollectPage({
   params,
@@ -20,7 +31,7 @@ export default async function CollectPage({
   if (!user) redirect({ href: '/login', locale });
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
+    <main id="main" className="mx-auto max-w-3xl p-6">
       <header className="mb-6">
         <LanguageSwitcher />
       </header>

@@ -23,7 +23,10 @@ export default function SignReceiver() {
   const t = useTranslations('call');
   const locale = useLocale();
   const room = useRoomContext();
-  const texts = useSignTexts(locale, process.env.NEXT_PUBLIC_ONLY_VERIFIED === 'true');
+  const texts = useSignTexts(
+    locale,
+    process.env.NEXT_PUBLIC_ONLY_VERIFIED === 'true'
+  );
 
   const textsRef = useRef(texts);
   const [speak, setSpeak] = useState(true);
@@ -40,16 +43,25 @@ export default function SignReceiver() {
   const nextId = useRef(0);
 
   useEffect(() => {
-    const say = (text: string) => {
+    // Device voice, used only when the recording is missing or blocked
+    const speakWithVoice = (text: string) => {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
       const voices = window.speechSynthesis.getVoices();
       const hasVoice =
         voices.length === 0 ||
-        voices.some((v) => v.lang.replace('_', '-').toLowerCase().startsWith(locale));
+        voices.some((v) =>
+          v.lang.replace('_', '-').toLowerCase().startsWith(locale)
+        );
       if (!hasVoice) setNotice(t('noVoice'));
       const u = new SpeechSynthesisUtterance(text);
       u.lang = SPEECH[locale] ?? 'en-IN';
       window.speechSynthesis.speak(u);
+    };
+
+    // Prefer the pre-made recording; fall back to the device voice
+    const say = (signId: string, text: string) => {
+      const audio = new Audio(`/audio/${locale}/${signId}.mp3`);
+      audio.play().catch(() => speakWithVoice(text));
     };
 
     const onData = (
@@ -64,7 +76,8 @@ export default function SignReceiver() {
         if (msg.type !== 'sign' || typeof msg.signId !== 'string') return;
         // Only known, well-formed sign IDs are accepted, and the words come
         // from our own table, never from the sender
-        if (!/^[A-Z0-9_]{1,40}$/.test(msg.signId) || msg.signId === 'NOTHING') return;
+        if (!/^[A-Z0-9_]{1,40}$/.test(msg.signId) || msg.signId === 'NOTHING')
+          return;
         const text = textsRef.current[msg.signId];
         if (!text) return;
 
@@ -79,7 +92,7 @@ export default function SignReceiver() {
           ...c.slice(-4),
           { id: nextId.current++, name, text, at: ts, ev, who, reported: false },
         ]);
-        if (speakRef.current) say(text);
+        if (speakRef.current) say(msg.signId, text);
       } catch {
         // ignore anything that isn't our JSON
       }
@@ -106,7 +119,9 @@ export default function SignReceiver() {
         { reliable: true, topic: 'sb', destinationIdentities: [item.who] }
       )
       .catch((e) => console.error(e));
-    setItems((c) => c.map((i) => (i.id === item.id ? { ...i, reported: true } : i)));
+    setItems((c) =>
+      c.map((i) => (i.id === item.id ? { ...i, reported: true } : i))
+    );
   }
 
   const visible = items.filter((i) => now - i.at < VISIBLE_MS);

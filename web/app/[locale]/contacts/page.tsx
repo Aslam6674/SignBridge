@@ -1,9 +1,20 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect, Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/server';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import LogoutButton from '@/components/LogoutButton';
 import ContactsManager from '@/components/ContactsManager';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'contacts' });
+  return { title: `${t('title')} | SignBridge` };
+}
 
 export default async function ContactsPage({
   params,
@@ -28,7 +39,7 @@ export default async function ContactsPage({
     .single();
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
+    <main id="main" className="mx-auto max-w-3xl p-6">
       <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
         <LanguageSwitcher />
         <LogoutButton />
