@@ -6,8 +6,7 @@ import { routing } from './i18n/routing';
 const intlMiddleware = createMiddleware(routing);
 
 // Pages anyone can open without logging in (path after the locale)
-const PUBLIC_PATHS = ['', '/login', '/signup'];
-
+const PUBLIC_PATHS = ['', '/login', '/signup', '/privacy', '/terms'];
 export default async function proxy(request: NextRequest) {
   // 1. Let next-intl handle locale detection and redirects
   const response = intlMiddleware(request);

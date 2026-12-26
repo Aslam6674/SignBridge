@@ -12,6 +12,7 @@ export default async function HomePage({
   const t = await getTranslations('home');
   const c = await getTranslations('common');
   const a = await getTranslations('auth');
+  const l = await getTranslations('legal');
 
   return (
     <main id="main" className="mx-auto max-w-3xl p-6">
@@ -22,6 +23,13 @@ export default async function HomePage({
 
       <h1 className="mb-4 text-4xl font-bold leading-tight">{t('title')}</h1>
       <p className="text-xl leading-relaxed text-gray-700">{t('subtitle')}</p>
+
+      <p
+        role="note"
+        className="mt-6 rounded-lg border-2 border-yellow-600 bg-yellow-50 p-4 text-lg text-gray-900"
+      >
+        {t('beta')}
+      </p>
 
       <div className="mt-8 flex flex-wrap gap-4">
         <Link
@@ -37,6 +45,15 @@ export default async function HomePage({
           {a('login')}
         </Link>
       </div>
+
+      <footer className="mt-16 flex flex-wrap gap-6 text-lg">
+        <Link href="/privacy" className="font-semibold text-blue-800 underline">
+          {l('privacyTitle')}
+        </Link>
+        <Link href="/terms" className="font-semibold text-blue-800 underline">
+          {l('termsTitle')}
+        </Link>
+      </footer>
     </main>
   );
 }

@@ -1,4 +1,36 @@
 { 
+  "legal": {
+  "privacyTitle": "Privacy Policy",
+  "termsTitle": "Terms of Use",
+  "updated": "Last updated: {date}",
+  "contact": "Contact: {email}",
+  "agree": "By creating an account you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>.",
+  "privacy": [
+    { "h": "Who runs SignBridge", "p": "SignBridge is a free app for deaf, hard-of-hearing and hearing people to talk together. It is run by an individual developer in India. You can reach us at the email below." },
+    { "h": "What we store", "p": "Your name, email address and preferred language. Your contact list and requests. A simple log of calls: who called whom, when, and whether it was answered. If you choose to record or correct signs: numbers that describe the position of your hands and body, the sign name and a short signer code. We never store video, photos, audio, chat messages or captions." },
+    { "h": "What passes through other services", "p": "During a call, video and audio are relayed by LiveKit and are not recorded. Chat and caption text that you translate is sent to a translation service and is not stored by us. If you turn on live captions, your browser's speech service (in Chrome, Google) hears your voice. Your account data is kept with Supabase, and the website runs on Vercel." },
+    { "h": "Why we use your data", "p": "To run the service. Sign recording and correction data is used only to train sign recognition, and only if you give consent each time." },
+    { "h": "Your choices and rights", "p": "You can delete your recordings on the “Help teach SignBridge” page, and delete your whole account on the Account page. Deleting your account removes your profile, contacts, call log and recordings. You can email us to see or correct your data." },
+    { "h": "Children", "p": "SignBridge is for people aged 18 and over. Younger people may use it only with the agreement of a parent or guardian." },
+    { "h": "Changes", "p": "If we change how data is handled, we will update this page and the date above." }
+  ],
+  "terms": [
+    { "h": "Using SignBridge", "p": "SignBridge is a free beta service provided as it is, without guarantees. Please be respectful, and do not use it to harass, threaten or deceive others." },
+    { "h": "Not for emergencies", "p": "Sign recognition, captions and translation are automatic and can be wrong. Do not rely on them in an emergency or for medical, legal or safety decisions. Call your local emergency number instead (112 in India)." },
+    { "h": "Your account", "p": "Keep your password private. You can delete your account at any time." },
+    { "h": "Changes and contact", "p": "We may change or stop the service. For questions, email the address below." }
+  ]
+  },
+  "account": {
+    "title": "Account",
+    "deleteTitle": "Delete my account",
+    "deleteText": "This permanently deletes your profile, contacts, call log and all your recordings. It cannot be undone.",
+    "deleteConfirmLabel": "Type your email address to confirm",
+    "deleteButton": "Delete my account permanently",
+    "deleting": "Deleting…",
+    "deleteFailed": "Could not delete the account. Please try again or email us.",
+    "back": "Back to contacts"
+  },
   "collect": {
     "title": "Help teach SignBridge",
     "intro": "Record short clips of signs. Only numbers that describe your hand and body positions are saved. No video or photos leave your device.",
@@ -31,6 +63,7 @@
     "tips": "Tips: stand back so your head and both arms fit in the picture, use light from the front, wear a plain top, and sign at your normal speed."
  },
   "common": {
+    "skip": "Skip to content",
     "appName": "SignBridge",
     "loading": "Loading…",
     "save": "Save",
@@ -132,6 +165,7 @@
   },
   "home": {
     "title": "Talk without barriers",
-    "subtitle": "Video calls with sign language recognition in English, Hindi and Telugu."
+    "subtitle": "Video calls with sign language recognition in English, Hindi and Telugu.",
+    "beta": "Beta: sign recognition is experimental and can be wrong. Never rely on it in an emergency."
   }
 }

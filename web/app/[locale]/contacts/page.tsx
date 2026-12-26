@@ -25,6 +25,7 @@ export default async function ContactsPage({
   setRequestLocale(locale);
   const t = await getTranslations('contacts');
   const c = await getTranslations('collect');
+  const a = await getTranslations('account');
 
   const supabase = await createClient();
   const {
@@ -38,6 +39,8 @@ export default async function ContactsPage({
     .eq('id', user!.id)
     .single();
 
+  const link = 'text-lg font-semibold text-blue-800 underline';
+
   return (
     <main id="main" className="mx-auto max-w-3xl p-6">
       <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
@@ -48,12 +51,14 @@ export default async function ContactsPage({
         {t('welcome', { name: profile?.display_name ?? '' })}
       </h1>
 
-      <p className="mb-6">
-        <Link
-          href="/collect"
-          className="text-lg font-semibold text-blue-800 underline"
-        >
+      <p className="mb-3">
+        <Link href="/collect" className={link}>
           {c('title')}
+        </Link>
+      </p>
+      <p className="mb-6">
+        <Link href="/account" className={link}>
+          {a('title')}
         </Link>
       </p>
 
